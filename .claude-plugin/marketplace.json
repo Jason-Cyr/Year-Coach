@@ -1,0 +1,8 @@
+{
+  "name": "year-coach",
+  "owner": { "name": "Jason Cyr", "url": "https://youtube.com/@Jason_Cyr" },
+  "metadata": { "description": "Year Coach, a starter kit for planning your year with AI and sticking to it." },
+  "plugins": [
+    { "name": "year-coach", "source": "./", "description": "Interviews you about your year, helps you land on up to three goals, builds you a private companion page, and coaches you through the year." }
+  ]
+}

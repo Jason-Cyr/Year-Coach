@@ -1,0 +1,50 @@
+{
+ "revision": 1,
+ "updated": "2027-01-02",
+ "year": 2027,
+ "name": "Noor",
+ "focus": "Make room for what matters",
+ "goals": [
+  {
+   "id": "move",
+   "title": "Build a consistent movement routine",
+   "why": "I sit at a potter's wheel most of the day, and I feel better when I've been outside.",
+   "by_december": "Walking is just part of my morning, whatever the weather.",
+   "how_ill_know": "Most weeks have four or more walks in them.",
+   "obstacle": "Rain, and mornings with an early kiln load.",
+   "if_then": "If it's raining, I put on the old jacket and do the five minutes."
+  },
+  {
+   "id": "read",
+   "title": "Read and reflect more",
+   "why": "I miss it, and I think better when I do it.",
+   "by_december": "I've finished a book a month and can say what I took from each.",
+   "how_ill_know": "A page of notes for each book.",
+   "obstacle": "I pick up my phone first.",
+   "if_then": "If I reach for my phone, I pick up the book that's on top of it."
+  },
+  {
+   "id": "class",
+   "title": "Teach my first evening pottery class",
+   "why": "I want to share the studio, and I've talked about it for two years.",
+   "by_december": "I've run one six-week class for beginners.",
+   "how_ill_know": "I've taught all six weeks.",
+   "obstacle": "Orders pile up and the class gets pushed to next month.",
+   "if_then": "If I have a big order, I still write one line of the class plan."
+  }
+ ],
+ "actions": [
+  { "id": "walk", "goal": "move", "title": "Take a 20-minute walk", "when": "After breakfast", "busy_day": "Five minutes outside", "times_a_week": 5 },
+  { "id": "read-pages", "goal": "read", "title": "Read ten pages", "when": "Before bed", "busy_day": "Two pages", "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] },
+  { "id": "plan-class", "goal": "class", "title": "Work on the class for 30 minutes", "when": "After closing the studio", "busy_day": "Write one line of the class plan", "days": ["tue", "thu"] }
+ ],
+ "coach": {
+  "tone": "Direct and kind. No pep talks.",
+  "check_ins": ["mon", "wed", "fri"],
+  "review_day": "sun",
+  "may_change": ["when", "days", "times_a_week", "busy_day"],
+  "message": { "date": "2027-01-02", "text": "Start with the walk tomorrow. It's the easiest one to get going." }
+ },
+ "later": ["Learn to throw bigger bowls", "Sort out the garden shed"],
+ "changes": []
+}

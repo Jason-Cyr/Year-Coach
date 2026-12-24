@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My year</title>
+<meta name="claude:search" content="A private companion page for a yearly plan. It shows today's next actions with a smaller version for busy days, a week view of what was logged, a weekly review with three questions, and the plan itself with every change a coach made. Also known as a goal tracker, habit tracker or planner.">
+<!-- Where check-ins are saved: "browser" (this browser only), "claude" (a private Claude artifact), or "server" (api/state and api/doc on the same site). build_site.py sets this. -->
+<meta name="year-coach-storage" content="browser">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f3ee,#131916);--card:light-dark(#fff,#1c2420);--ink:light-dark(#1b2b23,#e9ede8);
+--soft:light-dark(#56635b,#a5b2aa);--line:light-dark(#d9d8cf,#344039);--go:light-dark(#2b5c45,#8fc7a8);
+--go-ink:light-dark(#fff,#10201a);--tint:light-dark(#e4ebe3,#24322b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;overflow-wrap:break-word}
+h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,7vw,50px)}h2{font-size:25px;margin:36px 0 12px}h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 10px}.soft{color:var(--soft)}.small{font-size:14px}
+.wrap{max-width:760px;margin:0 auto;padding-inline:20px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;padding-block:6px}
+nav a{flex:1;max-width:110px;text-align:center;padding:10px 4px;min-height:44px;border-radius:10px;color:var(--soft);text-decoration:none;font-weight:600}
+nav a[aria-current]{background:var(--tint);color:var(--ink)}
+main{padding-block:32px 72px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px}
+.goal{color:var(--soft);font-size:14px;margin:0 0 2px}
+.act{display:flex;gap:14px;align-items:flex-start;cursor:pointer}
+.act input{width:26px;height:26px;margin:2px 0 0;flex:none;accent-color:var(--go)}
+.act b{display:block;font-size:18px;line-height:1.3}
+.done b{text-decoration:line-through;text-decoration-thickness:1px;color:var(--soft)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--go);border-color:var(--go);color:var(--go-ink)}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--tint);border-color:var(--go)}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+textarea{display:block;width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:84px;resize:vertical}
+label{display:block;font-weight:600;margin:18px 0 6px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.week button{padding:4px 0;min-height:54px;font-size:13px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:10px;color:var(--soft);font-weight:500}
+.week i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:block}
+.week .full i{background:var(--go);border-color:var(--go)}
+.week .small i{border-color:var(--go);background:linear-gradient(90deg,var(--go) 50%,transparent 50%)}
+.week .off{border-style:dashed;background:none}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0;font-size:14px;color:var(--soft)}
+.key span{display:flex;gap:7px;align-items:center}
+.key i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
+.key .full i{background:var(--go);border-color:var(--go)}.key .small i{border-color:var(--go);background:linear-gradient(90deg,var(--go) 50%,transparent 50%)}
+.coach{background:var(--tint);border-color:transparent}
+dl{margin:10px 0 0}dt{color:var(--soft);font-size:14px;margin-top:8px}dd{margin:0}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;max-width:calc(100vw - 32px);z-index:3}
+#msg:empty{display:none}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:16px}
+</style>
+</head>
+<body>
+<nav aria-label="Pages"><div class="wrap" id="tabs"></div></nav>
+<main class="wrap" id="view"><p class="soft">Opening your year…</p></main>
+<div id="msg" role="status"></div>
+
+<!-- Your plan. build_site.py fills this in. Leave it as null for a blank page that asks for a plan. -->
+<script type="application/json" id="plan">null</script>
+
+<script>
+{
+const DAYS = ["mon","tue","wed","thu","fri","sat","sun"];
+const DAY_NAMES = {mon:"Monday",tue:"Tuesday",wed:"Wednesday",thu:"Thursday",fri:"Friday",sat:"Saturday",sun:"Sunday"};
+const FIELD_NAMES = {when:"When",days:"Days",busy_day:"Busy-day version",times_a_week:"Times a week",title:"Action",obstacle:"What gets in the way",if_then:"What I'll do about it"};
+const TABS = [["today","Today"],["week","Week"],["review","Review"],["plan","Plan"]];
+const QUESTIONS = [["happened","What happened?"],["in_the_way","What got in the way?"],["changing","What are we changing?"]];
+const $ = id => document.getElementById(id);
+const mode = document.querySelector('meta[name="year-coach-storage"]').content;
+const embedded = JSON.parse($("plan").textContent);
+
+// Everything is kept as small documents: "plan", "day-2027-01-04", "review-2027-01-04" (the Monday of that week).
+
+/* ---------- small helpers ---------- */
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (k in n && k !== "list") n[k] = v;
+    else n.setAttribute(k, v);
+  }
+  n.append(...kids.flat(Infinity).filter(x => x !== null && x !== undefined && x !== false));
+  return n;
+}
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const fromIso = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const addDays = (s, n) => { const d = fromIso(s); d.setDate(d.getDate()+n); return iso(d); };
+const dayKey = s => DAYS[(fromIso(s).getDay()+6) % 7];
+const today = () => iso(new Date());
+const mondayOf = s => addDays(s, -DAYS.indexOf(dayKey(s)));
+let docs = {}, ready = false, canSave = true, weekShift = 0, problem = "", shownDay = today();
+const nice = (s, o) => fromIso(s).toLocaleDateString(undefined, o || {weekday:"long", month:"long", day:"numeric"});
+const copyOf = x => JSON.parse(JSON.stringify(x));
+let msgTimer;
+function say(text) { $("msg").textContent = text; clearTimeout(msgTimer); msgTimer = setTimeout(() => $("msg").textContent = "", 3500); }
+
+/* ---------- where things are saved ---------- */
+const stores = {
+  browser: {
+    where: "in this browser, on this device only. Clearing your browser data removes them",
+    load(done) {
+      let kept = {};
+      try { kept = JSON.parse(localStorage.getItem("year-coach") || "{}"); }
+      catch (e) { canSave = false; problem = "This browser won't let the page save anything. Try another browser, or keep your check-ins on paper."; }
+      done(kept);
+      addEventListener("storage", e => { if (e.key === "year-coach" && e.newValue) start(JSON.parse(e.newValue)); });
+    },
+    async put(key, change) {
+      const kept = JSON.parse(localStorage.getItem("year-coach") || "{}"), value = change(kept[key]);
+      localStorage.setItem("year-coach", JSON.stringify({...kept, [key]:value})); return value;
+    }
+  },
+  server: {
+    where: /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "in your my-year folder on this computer, as small files" : "with this private site",
+    read: () => fetch("api/state", {cache:"no-store"}).then(r => { if (!r.ok) throw r.status; return r.json(); }),
+    load(done, fail) {
+      this.read().then(done, fail);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && !busyTyping()) this.read().then(done, () => {}); });
+    },
+    async put(key, change) {
+      // "was" tells the server which copy this change was made to. If something else saved first (409), read again and redo the change on the newer copy.
+      for (let tries = 0; ; tries++) {
+        const was = (await this.read())[key], value = change(was && copyOf(was));
+        const r = await fetch("api/doc", {method:"PUT", headers:{"content-type":"application/json"}, body:JSON.stringify({key, value, was:was || null})});
+        if (r.ok) return value;
+        if (r.status !== 409 || tries === 5) throw new Error(r.status);
+      }
+    }
+  },
+  claude: {
+    where: "in this private Claude page. Only you can read them, and your Claude can when you ask it to coach you",
+    async load(done, fail) {
+      const db = window.claude && await window.claude.use("db");
+      if (!db) return fail();
+      this.db = db;
+      db.collection("year").onSnapshot(s => {
+        if (s.metadata.fromCache && !ready) return;
+        const all = {}; s.docs.forEach(d => all[d.id] = d.data()); done(all);
+      }, fail);
+    },
+    async put(key, change) {
+      const d = this.db.doc("year/" + key), now = await d.get(), value = change(now.exists ? copyOf(now.data()) : undefined);
+      await d.set(value); return value;
+    }
+  }
+};
+const store = stores[mode] || stores.browser;
+const queue = {};
+// "change" takes the newest saved copy and returns the new one, so another tab or device doesn't lose what it saved.
+function save(key, change, note, typed) {
+  if (!canSave || !ready) { say("Saving isn't available right now."); return Promise.resolve(false); }
+  const before = docs[key], guess = change(before && copyOf(before));
+  docs = {...docs, [key]: guess};
+  const run = (queue[key] || Promise.resolve()).then(() => store.put(key, change));
+  queue[key] = run.catch(() => {});
+  return run.then(value => {
+    if (docs[key] === guess) { const same = inOrder(guess) === inOrder(value); docs = {...docs, [key]: value}; if (!same && !busyTyping()) draw(); }
+    if (note) say(note); return true;
+  }, () => {
+    if (typed) { say("That didn't save yet. Your words are still here, so please try again in a moment."); return false; }
+    if (docs[key] === guess) { docs = {...docs}; if (before === undefined) delete docs[key]; else docs[key] = before; }
+    say("That didn't save. Please try again."); draw(); return false;
+  });
+}
+
+/* ---------- the plan ---------- */
+function plan() {
+  const kept = docs.plan;
+  if (kept && (!embedded || (kept.revision || 0) >= (embedded.revision || 0))) return kept;
+  return embedded;
+}
+function problemWith(p) {
+  if (!p || typeof p !== "object") return "That isn't a plan. Copy everything between the first { and the last }.";
+  if (!Array.isArray(p.goals) || !p.goals.length) return "This plan has no goals in it.";
+  if (!Array.isArray(p.actions) || !p.actions.length) return "This plan has no actions in it.";
+  const ids = p.goals.map(g => g.id);
+  for (const a of p.actions) {
+    if (!a.id || !a.title) return "One of the actions has no name.";
+    if (!ids.includes(a.goal)) return `The action "${a.title}" isn't tied to a goal.`;
+    if (!(Array.isArray(a.days) && a.days.length && a.days.every(d => DAYS.includes(d))) && !(a.times_a_week >= 1 && a.times_a_week <= 7)) return `The action "${a.title}" doesn't say which days.`;
+  }
+  return "";
+}
+const goalOf = a => plan().goals.find(g => g.id === a.goal) || {title:""};
+const dayDoc = date => docs["day-" + date] || {};
+const markOf = (a, date) => (dayDoc(date).done || {})[a.id] || "";
+const weekDates = monday => DAYS.map((_, i) => addDays(monday, i));
+const logged = (a, monday) => weekDates(monday).filter(d => markOf(a, d)).length;
+const planned = a => a.days && a.days.length ? a.days.length : a.times_a_week;
+const dayList = days => days.length === 7 ? "Every day" : days.length === 5 && !days.includes("sat") && !days.includes("sun") ? "Weekdays" : days.map(d => DAY_NAMES[d].slice(0,3)).join(", ");
+const howOften = a => a.days && a.days.length ? dayList(a.days) : a.times_a_week === 1 ? "Once a week, any day" : `${a.times_a_week} times a week, any day`;
+const often = f => f === "days" || f === "times_a_week";
+const nowIs = (a, f) => often(f) ? (a.days && a.days.length ? a.days : a.times_a_week) : a[f];
+function setField(a, f, v) {
+  if (!often(f)) a[f] = v;
+  else if (Array.isArray(v)) { a.days = v; delete a.times_a_week; }
+  else { a.times_a_week = v; delete a.days; }
+}
+const show = (field, v) => often(field) && typeof v === "number" ? `${v} times a week` : Array.isArray(v) ? dayList(v) : String(v === undefined || v === null || v === "" ? "Not set" : v);
+function dueOn(a, date) {
+  if (a.days && a.days.length) return a.days.includes(dayKey(date));
+  return !!markOf(a, date) || logged(a, mondayOf(date)) < a.times_a_week;
+}
+function mark(a, date, how) {
+  save("day-" + date, d => { d = d || {}; d.done = d.done || {}; if (how) d.done[a.id] = how; else delete d.done[a.id]; return d; });
+  draw();
+}
+
+/* ---------- pages ---------- */
+function coachCard() {
+  const m = plan().coach && plan().coach.message;
+  return m && m.text ? el("div", {className:"card coach"}, el("h3", {}, "From your coach"), el("p", {style:"margin:0"}, m.text), m.date && el("p", {className:"small soft", style:"margin:6px 0 0"}, nice(m.date))) : null;
+}
+function todayPage() {
+  const date = today(), busy = !!dayDoc(date).busy, list = plan().actions.filter(a => dueOn(a, date));
+  return [
+    el("p", {className:"soft"}, nice(date)),
+    el("h1", {}, "Make today count."),
+    plan().focus && el("p", {className:"soft", style:"margin-top:10px"}, plan().focus),
+    coachCard(),
+    el("div", {className:"bar", style:"margin:28px 0 12px"}, el("h2", {style:"margin:0"}, "Next actions"),
+      list.length ? el("button", {id:"busy", "aria-pressed":String(busy), onclick() { if (newDay()) return; save("day-" + date, d => ({...d, busy:!busy})); draw(); }}, busy ? "Busy day: on" : "Busy day?") : null),
+    list.length ? list.map(a => {
+      const m = markOf(a, date), small = m ? m === "small" : busy && !!a.busy_day;
+      return el("label", {className:"card act" + (m ? " done" : ""), style:"font-weight:400;margin:0 0 12px"},
+        el("input", {type:"checkbox", id:"a-" + a.id, checked:!!m, onchange(e) { if (newDay()) return; mark(a, date, e.target.checked ? (small ? "small" : "full") : ""); }}),
+        el("span", {}, el("span", {className:"goal", style:"display:block"}, goalOf(a).title),
+          el("b", {}, small ? a.busy_day : a.title),
+          el("span", {className:"soft small"}, [a.when, small ? "Busy-day version" : a.busy_day && "Busy day: " + a.busy_day, !a.days && `${logged(a, mondayOf(date))} of ${a.times_a_week} logged this week`].filter(Boolean).join(" · "))));
+    }) : el("p", {className:"card"}, "Nothing is planned for today. Enjoy it."),
+    el("label", {htmlFor:"note"}, "One line about today, if you want"),
+    writer("note", dayDoc(date).note, v => save("day-" + date, d => ({...d, note:v}), "Saved", true))
+  ];
+}
+function weekNav(monday) {
+  const thisMonday = mondayOf(today());
+  return el("div", {className:"bar"}, el("button", {onclick() { weekShift--; draw(); }}, "Earlier"),
+    el("span", {className:"soft"}, monday === thisMonday ? "This week" : `Week of ${nice(monday, {month:"long", day:"numeric"})}`),
+    el("button", {disabled: monday >= thisMonday, onclick() { weekShift++; draw(); }}, "Later"));
+}
+const shownMonday = () => addDays(mondayOf(today()), 7 * weekShift);
+function weekPage() {
+  const monday = shownMonday(), dates = weekDates(monday), next = {"":"full", full:"small", small:""};
+  const words = {"":"not logged", full:"did it", small:"did the busy-day version"};
+  return [
+    el("h1", {}, "Your week"), el("p", {className:"soft", style:"margin:10px 0 18px"}, "Tap a day to fill it in or change it."),
+    weekNav(monday),
+    el("div", {className:"key"}, el("span", {className:"full"}, el("i"), "Did it"), el("span", {className:"small"}, el("i"), "Busy-day version"), el("span", {}, el("i"), "Not logged")),
+    plan().actions.map(a => el("div", {className:"card"},
+      el("p", {className:"goal"}, goalOf(a).title), el("h3", {}, a.title),
+      el("p", {className:"soft small", style:"margin:0"}, `Planned ${planned(a)}. Logged ${logged(a, monday)}.`),
+      el("div", {className:"week"}, dates.map(d => {
+        const m = markOf(a, d), off = a.days && a.days.length && !a.days.includes(dayKey(d)), id = `w-${a.id}-${d}`;
+        const nextMark = m === "full" && !a.busy_day ? "" : next[m];
+        return el("button", {id, className:(m || "") + (off && !m ? " off" : ""), disabled:d > today(), "aria-label":`${a.title}, ${nice(d)}: ${words[m]}${off ? ", not a planned day" : ""}`,
+          onclick() { mark(a, d, nextMark); }}, DAY_NAMES[dayKey(d)].slice(0,3), el("i"));
+      })))),
+    el("p", {className:"soft small"}, "An empty day means nothing was logged. It doesn't mean you failed, and nothing here counts streaks. Dashed days aren't part of the plan.")
+  ];
+}
+function reviewPage() {
+  const monday = shownMonday(), key = "review-" + monday, r = docs[key] || {};
+  const reviewDay = DAY_NAMES[(plan().coach || {}).review_day];
+  return [
+    el("h1", {}, "Weekly review"), el("p", {className:"soft", style:"margin:10px 0 18px"}, `Three questions${reviewDay ? ", on " + reviewDay : ""}. A few words each is plenty.`),
+    weekNav(monday),
+    el("div", {className:"card", style:"margin-top:14px"}, plan().actions.map(a => el("p", {style:"margin:0 0 4px"}, `${a.title}: planned ${planned(a)}, logged ${logged(a, monday)}`))),
+    QUESTIONS.map(([k, q]) => [el("label", {htmlFor:"r-" + k}, q), writer("r-" + k, r[k], v => save(key, d => ({...d, [k]:v}), "Saved", true))]),
+    el("p", {style:"margin-top:20px"}, el("button", {className:"main", async onclick() { await flush(); copyText(summary(monday), "Copied. Paste it to your coach."); }}, "Copy this week for my coach")),
+    el("p", {className:"soft small"}, "The copy holds your plan, this week's check-ins, your one-line notes and these answers. Nothing is sent until you paste it.")
+  ];
+}
+function planPage() {
+  const p = plan(), c = p.coach || {}, changes = (p.changes || []).slice().reverse();
+  return [
+    el("h1", {}, p.year ? `Your ${p.year}` : "Your year"),
+    el("h2", {}, p.goals.length === 1 ? "One goal" : `${p.goals.length} goals`),
+    p.goals.map(g => el("div", {className:"card"}, el("h3", {}, g.title), g.why && el("p", {className:"soft"}, g.why),
+      p.actions.filter(a => a.goal === g.id).map(a => el("p", {style:"margin:0 0 6px"}, el("b", {}, a.title), ` ${[a.when, howOften(a), a.busy_day && "Busy day: " + a.busy_day].filter(Boolean).join(" · ")}`)),
+      el("dl", {}, [["By December", g.by_december], ["How I'll know", g.how_ill_know], ["What gets in the way", g.obstacle], ["What I'll do about it", g.if_then]].filter(x => x[1]).map(([t, d]) => [el("dt", {}, t), el("dd", {}, d)])))),
+    el("h2", {}, "What your coach has changed"),
+    changes.length ? changes.map((ch, i) => {
+      const a = changedThing(p, ch), canUndo = a && ch.field && !ch.undone && ch.from !== undefined && ch.from !== null && JSON.stringify(nowIs(a, ch.field)) === JSON.stringify(ch.to);
+      return el("div", {className:"card"}, el("h3", {}, `${a ? a.title : "An earlier action"}`),
+        el("p", {style:"margin:0 0 4px"}, `${FIELD_NAMES[ch.field] || "Change"}: ${show(ch.field, ch.from)} → ${show(ch.field, ch.to)}`),
+        el("p", {className:"soft small"}, [ch.date && nice(ch.date), ch.why, ch.undone && "You put this back."].filter(Boolean).join(" · ")),
+        canUndo && el("button", {onclick() { putBack(ch); }}, "Put it back"));
+    }) : el("p", {className:"soft"}, "Nothing yet."),
+    el("p", {className:"soft"}, c.may_change && c.may_change.length ? `Your coach may change these without asking: ${c.may_change.map(f => (FIELD_NAMES[f] || f).toLowerCase()).join(", ")}. It asks before anything else.` : "Your coach asks before it changes anything."),
+    el("h2", {}, "Update or back up"),
+    el("p", {}, "Paste a new plan from your coach, or a backup you copied earlier."),
+    pasteBox(),
+    el("p", {style:"margin-top:14px"}, el("button", {async onclick() { await flush(); copyText(JSON.stringify({plan:plan(), ...Object.fromEntries(Object.entries(docs).filter(([k]) => k !== "plan"))}, null, 1), "Copied. Paste it somewhere safe."); }}, "Copy a backup of everything")),
+    el("footer", {className:"small soft"}, el("p", {}, `Your check-ins are saved ${store.where}.`))
+  ];
+}
+function pasteBox() {
+  const err = el("p", {className:"small", role:"alert"});
+  const box = el("textarea", {id:"paste", "aria-label":"Plan or backup", spellcheck:false, placeholder:"{ … }"});
+  return el("div", {}, box, err, el("button", {className:plan() ? "" : "main", async onclick() {
+    let got; const t = box.value;
+    try { got = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); } catch (e) { got = null; }
+    const p = got && got.plan ? got.plan : got, bad = problemWith(p);
+    if (bad) { err.textContent = bad; return; }
+    const backup = !!got.plan, now = plan(), keepMine = backup && now && (now.revision || 0) > (p.revision || 0);
+    // A backup only fills in what's missing. It never replaces a newer day, review or plan.
+    if (backup) for (const [k, v] of Object.entries(got)) if (/^(day|review)-\d{4}-\d\d-\d\d$/.test(k) && v && typeof v === "object" && !docs[k]) if (!await save(k, kept => kept || v)) return;
+    const next = kept => ({...p, revision:Math.max(Math.floor(p.revision) || 1, ((kept || now || {}).revision || 0) + 1)});
+    if (keepMine) say("Your backup is in. Your newer plan and check-ins stayed as they are.");
+    else if (!await save("plan", next, "Your plan is in.")) return;
+    location.hash = "today"; draw();
+  }}, "Use this plan"));
+}
+const changedThing = (p, ch) => ch.goal && !ch.action ? p.goals.find(x => x.id === ch.goal) : p.actions.find(x => x.id === ch.action);
+function putBack(picked) {
+  const which = inOrder(picked);
+  save("plan", p => {
+    p = p || copyOf(plan());
+    const ch = (p.changes || []).find(c => inOrder(c) === which), a = ch && changedThing(p, ch);
+    if (a) { setField(a, ch.field, ch.from); ch.undone = true; p.revision = (p.revision || 0) + 1; }
+    return p;
+  }, "Put back. Your coach will see that."); draw();
+}
+function blankPage() {
+  return [el("h1", {}, "Let's put your plan in."), el("p", {style:"margin-top:14px"}, "This page is empty until you give it a plan. When your coach finishes the interview, it gives you a block of text that starts with { and ends with }. Paste all of it here."), pasteBox(),
+    el("p", {className:"soft small", style:"margin-top:16px"}, `What you put here is saved ${store.where}.`)];
+}
+
+/* ---------- typing, copying, drawing ---------- */
+const waiting = {};
+function writer(id, value, keep) {
+  const t = el("textarea", {id, value:value || "", disabled:!canSave});
+  const go = () => { if (waiting[id]) { clearTimeout(waiting[id].timer); const w = waiting[id]; delete waiting[id]; return w.keep(t.value.trim()); } };
+  t.addEventListener("input", () => { if (waiting[id]) clearTimeout(waiting[id].timer); waiting[id] = {keep, go, timer:setTimeout(go, 900)}; });
+  t.addEventListener("blur", go);
+  return t;
+}
+const flush = () => Promise.all(Object.values(waiting).map(w => w.go()));
+const busyTyping = () => document.activeElement && document.activeElement.tagName === "TEXTAREA";
+function summary(monday) {
+  const p = plan(), dates = weekDates(monday), r = docs["review-" + monday] || {}, out = [`My week of ${monday}, for my Year Coach`, ""];
+  for (const a of p.actions) {
+    out.push(`- ${a.title} (${goalOf(a).title}). Planned ${planned(a)}, logged ${logged(a, monday)}.`);
+    const got = dates.filter(d => markOf(a, d)).map(d => `${DAY_NAMES[dayKey(d)].slice(0,3)}${markOf(a, d) === "small" ? " (busy-day version)" : ""}`);
+    if (got.length) out.push(`  Logged on: ${got.join(", ")}`);
+  }
+  const busy = dates.filter(d => dayDoc(d).busy).map(d => DAY_NAMES[dayKey(d)]);
+  if (busy.length) out.push(`Busy days: ${busy.join(", ")}`);
+  const notes = dates.filter(d => dayDoc(d).note).map(d => `- ${DAY_NAMES[dayKey(d)]}: ${dayDoc(d).note}`);
+  if (notes.length) out.push("", "Notes:", ...notes);
+  out.push("");
+  for (const [k, q] of QUESTIONS) out.push(q, r[k] || "(not answered)", "");
+  out.push("Days with nothing logged are unknown, not missed.", "", "My plan now:", "```json", JSON.stringify(p, null, 1), "```");
+  return out.join("\n");
+}
+async function copyText(text, done) {
+  try { await navigator.clipboard.writeText(text); say(done); }
+  catch (e) {
+    const t = el("textarea", {value:text, readOnly:true, "aria-label":"Text to copy"});
+    $("view").append(el("h2", {}, "Copy this"), t); t.focus(); t.select(); say("Copy the selected text.");
+  }
+}
+function draw() {
+  shownDay = today();
+  const here = TABS.some(t => t[0] === location.hash.slice(1)) ? location.hash.slice(1) : "today", p = plan();
+  $("tabs").replaceChildren(...(p ? TABS.map(([id, name]) => el("a", {href:"#" + id, ...(id === here ? {"aria-current":"page"} : {})}, name)) : []));
+  $("tabs").parentElement.hidden = !p;
+  const page = !p ? (canSave ? blankPage() : []) : {today:todayPage, week:weekPage, review:reviewPage, plan:planPage}[here]();
+  const held = document.activeElement && document.activeElement.id;
+  $("view").replaceChildren(...[problem && el("p", {className:"card", role:"alert"}, problem), ...page].flat(Infinity).filter(Boolean));
+  if (held && $(held)) $(held).focus({preventScroll:true});
+}
+const inOrder = x => JSON.stringify(x, (k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v);
+function start(all) {
+  if (ready && inOrder(all || {}) === inOrder(docs)) return;
+  docs = all || {}; ready = true; clearTimeout(slow); if (canSave) problem = ""; if (!weekShift) pickWeek(); if (!busyTyping()) draw();
+}
+function noStore() { canSave = false; clearTimeout(slow); problem = "Your saved check-ins can't be reached right now, so nothing you tick here will be kept. Reload the page to try again."; draw(); }
+const slow = setTimeout(() => { if (!ready) { problem = "Still trying to reach your saved check-ins."; draw(); } }, 12000);
+// Early in a new week, the review opens on last week until it's been answered.
+function pickWeek() {
+  const last = addDays(mondayOf(today()), -7), early = DAYS.indexOf(dayKey(today())) <= 1;
+  const loggedLast = plan() && weekDates(last).some(d => docs["day-" + d]), answered = Object.values(docs["review-" + last] || {}).some(Boolean);
+  weekShift = location.hash === "#review" && early && loggedLast && !answered ? -1 : 0;
+}
+addEventListener("hashchange", async () => { await flush(); pickWeek(); draw(); scrollTo(0, 0); });
+// A page left open overnight moves to the new day before anything is ticked on it.
+function newDay() {
+  if (shownDay === today()) return false;
+  const was = shownDay; shownDay = today();
+  flush().then(() => { if (was !== today()) { pickWeek(); draw(); say("It's a new day, so the page has moved on."); } });
+  return true;
+}
+setInterval(newDay, 20000);
+document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); else newDay(); });
+if (embedded && mode !== "browser") draw();
+store.load(start, noStore);
+}
+</script>
+</body>
+</html>

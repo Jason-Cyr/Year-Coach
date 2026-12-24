@@ -1,0 +1,8 @@
+{
+  "name": "year-coach",
+  "displayName": "Year Coach",
+  "version": "1.0.0",
+  "description": "Interviews you about your year, helps you land on up to three goals, builds you a private companion page, and coaches you through the year.",
+  "author": { "name": "Jason Cyr", "url": "https://youtube.com/@Jason_Cyr" },
+  "license": "MIT"
+}

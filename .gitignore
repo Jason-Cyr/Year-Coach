@@ -1,0 +1,5 @@
+my-year/
+.agents/
+.claude/
+__pycache__/
+.DS_Store
