@@ -11,11 +11,11 @@ You need a finished `plan.json`. If there isn't one, run **year-goals** first.
 
 ## 1. Work out where it should live
 
-Ask one question first: "Where would you open this most: your phone, or this computer?" Use a local or browser page first unless they specifically want hosted phone access. If they say phone, use a hosted route only if its access checks pass. If they cannot use one, tell them before you build that the page will only open on this computer.
+Ask one question first: "Where would you open this most: your phone, or this computer?" If they say phone, or say both, use a route that works on a phone when you have one. If you don't, tell them before you build that the page will only open on this computer. Don't ask them about anything else in this step.
 
 | You are running in | Do this |
 |---|---|
-| Claude, with artifacts (the Claude app and Cowork, or Claude Code on a paid plan when they want it on their phone) | [references/claude.md](references/claude.md): an owner-private page on claude.ai when the available tool supports it and the access and storage checks pass |
+| Claude, with artifacts (the Claude app and Cowork, or Claude Code when they want it on their phone) | [references/claude.md](references/claude.md): a private page in their Claude account. Use it when you have artifact tools, unless they'd rather keep everything on this computer |
 | ChatGPT, with Sites (experimental, off by default) | [references/chatgpt.md](references/chatgpt.md): optional, only if the person opts in and a blank owner-private Site passes all its identity and access checks |
 | Codex, Claude Code, Cursor or another agent that can use files on their computer | [references/on-your-computer.md](references/on-your-computer.md): a page on that computer, with check-ins saved as files the coach can read |
 | A chat that can't make files or pages | [references/any-other-chat.md](references/any-other-chat.md): they open a ready-made page and paste their plan into it |
@@ -57,7 +57,7 @@ Tell them, in four short lines or fewer, with no commands to type:
 - where their check-ins are saved, and who can see them
 - anything you couldn't check
 
-Then ask whether they'd like the coach set up now, and carry on with **year-coach**.
+Then carry on with **year-coach** to set up their check-ins. That's the last part of the setup.
 
 ## If they ask for changes to the page
 

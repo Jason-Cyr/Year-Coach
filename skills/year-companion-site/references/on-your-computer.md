@@ -9,7 +9,7 @@ It needs Python 3, which many computers already have. Check with `python3 --vers
    - `plan.json`
    - `index.html`, built with `python3 scripts/build_site.py --blank --storage server --out ~/my-year/index.html`, run from this skill's folder
    - `serve.py`, copied from `scripts/`
-   - the opener, copied from `assets/`: `Open my year.command` on a Mac, or `Open my year.bat` on Windows. On a Mac, make sure it can run: `chmod +x "Open my year.command"`. On Linux, use a small script that does the same
+   - the opener, copied from `assets/`: `Open my year.command` on a Mac, or `Open my year.bat` on Windows. On a Mac, make sure it can run: `chmod +x "Open my year.command"`. On Linux, copy `Open my year.command` as `open-my-year.sh` and make it runnable
    - a copy of the `skills` folder, in `.agents/skills` for Codex or `.claude/skills` for Claude Code, so the coach is there next time
 3. Start it in the background from that folder with `python3 serve.py --open`. It prints the address, usually `http://localhost:2027`. If that one is taken, it picks the next free one.
 4. Tick an action, and check that a file shows up in `check-ins`. Then untick it.

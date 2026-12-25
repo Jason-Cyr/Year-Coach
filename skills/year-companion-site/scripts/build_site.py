@@ -10,6 +10,7 @@ Storage: browser (default), claude (a private Claude artifact), server (serve.py
 Uses only Python's standard library.
 """
 import argparse, json, re, sys
+from datetime import date
 from pathlib import Path
 
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
@@ -61,7 +62,15 @@ def problems(plan):
             out.append(f'The days for "{name}" should come from {", ".join(DAYS)}.')
         elif times and (not isinstance(times, int) or not 1 <= times <= 7):
             out.append(f'times_a_week for "{name}" should be from 1 to 7.')
+    starts = plan.get("starts")
+    try:
+        if starts is not None and (not isinstance(starts, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", starts) or not date.fromisoformat(starts)):
+            raise ValueError
+    except ValueError:
+        out.append("starts should be a real date, like 2027-01-04. Leave it out to start now.")
     coach = plan.get("coach") or {}
+    if coach.get("review_day") and coach["review_day"] in coach.get("check_ins", []):
+        out.append("The review day is also in check_ins. Take it out of check_ins, so they don't get both on one day.")
     for f in coach.get("may_change", []):
         if f not in MAY_CHANGE:
             out.append(f'The coach can\'t be given "{f}" to change alone. Use {", ".join(MAY_CHANGE)}.')

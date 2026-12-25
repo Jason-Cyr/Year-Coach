@@ -216,12 +216,14 @@ function coachCard() {
   const m = plan().coach && plan().coach.message;
   return m && m.text ? el("div", {className:"card coach"}, el("h3", {}, "From your coach"), el("p", {style:"margin:0"}, m.text), m.date && el("p", {className:"small soft", style:"margin:6px 0 0"}, nice(m.date))) : null;
 }
+const notYet = date => /^\d{4}-\d\d-\d\d$/.test(plan().starts || "") && date < plan().starts;
 function todayPage() {
   const date = today(), busy = !!dayDoc(date).busy, list = plan().actions.filter(a => dueOn(a, date));
   return [
     el("p", {className:"soft"}, nice(date)),
     el("h1", {}, "Make today count."),
     plan().focus && el("p", {className:"soft", style:"margin-top:10px"}, plan().focus),
+    notYet(date) && el("p", {id:"starts", className:"card"}, `Your plan starts ${nice(plan().starts)}. If you do something before then, you can still log it.`),
     coachCard(),
     el("div", {className:"bar", style:"margin:28px 0 12px"}, el("h2", {style:"margin:0"}, "Next actions"),
       list.length ? el("button", {id:"busy", "aria-pressed":String(busy), onclick() { if (newDay()) return; save("day-" + date, d => ({...d, busy:!busy})); draw(); }}, busy ? "Busy day: on" : "Busy day?") : null),
@@ -382,11 +384,12 @@ function start(all) {
 }
 function noStore() { canSave = false; clearTimeout(slow); problem = "Your saved check-ins can't be reached right now, so nothing you tick here will be kept. Reload the page to try again."; draw(); }
 const slow = setTimeout(() => { if (!ready) { problem = "Still trying to reach your saved check-ins."; draw(); } }, 12000);
-// Early in a new week, the review opens on last week until it's been answered.
+// Early in a new week, the review opens on last week until it's been answered, even if nothing was logged. A plan that's new this week has no last week.
 function pickWeek() {
   const last = addDays(mondayOf(today()), -7), early = DAYS.indexOf(dayKey(today())) <= 1;
-  const loggedLast = plan() && weekDates(last).some(d => docs["day-" + d]), answered = Object.values(docs["review-" + last] || {}).some(Boolean);
-  weekShift = location.hash === "#review" && early && loggedLast && !answered ? -1 : 0;
+  const before = monday => Object.keys(docs).some(k => /^(day|review)-2[1-9]|^(day|review)-20[2-9]/.test(k) && k.slice(k.indexOf("-") + 1) < monday);
+  const begun = plan() && (before(mondayOf(today())) || (plan().starts && plan().starts < mondayOf(today()))), answered = Object.values(docs["review-" + last] || {}).some(Boolean);
+  weekShift = location.hash === "#review" && early && begun && !answered ? -1 : 0;
 }
 addEventListener("hashchange", async () => { await flush(); pickWeek(); draw(); scrollTo(0, 0); });
 // A page left open overnight moves to the new day before anything is ticked on it.

@@ -36,6 +36,10 @@ class Plans(unittest.TestCase):
         self.assertTrue(changed(lambda p: p["actions"][1].update(id="walk")))
         self.assertTrue(changed(lambda p: p["coach"].update(may_change=["title"])))
         self.assertTrue(site.problems([]))
+        for d in ("soon", "2027-02-30", 5, ""):
+            self.assertTrue(changed(lambda p: p.update(starts=d)), d)
+        self.assertFalse(changed(lambda p: p.update(starts="2027-01-04")))
+        self.assertTrue(changed(lambda p: p["coach"]["check_ins"].append(p["coach"]["review_day"])))
 
     def test_plan_text_cannot_break_the_page(self):
         p = copy.deepcopy(PLAN); p["focus"] = "</script><script>alert(1)</script> \\1"
@@ -158,6 +162,22 @@ class Files(unittest.TestCase):
     def test_any_chat_is_up_to_date(self):
         self.assertEqual((ROOT / "any-chat/year-coach.md").read_text(), one.one_file(), "Run python3 tools/make_one_file.py")
         self.assertEqual((ROOT / "any-chat/companion.html").read_bytes(), (ROOT / "skills/year-companion-site/assets/companion.html").read_bytes())
+
+    def test_any_chat_stands_alone(self):
+        """The one-file version can't send its reader to files that aren't attached."""
+        text = one.one_file()
+        for gone in ("references/", "schedule.md", "SKILL.md", "scripts/", "2000-01-01", "AGENTS.md"):
+            self.assertNotIn(gone, text)
+        for here in ("## Regular check-ins", "you can't check in by yourself here", "press Copy this week for my coach", "## Improving the system", '"revision": 1'):
+            self.assertIn(here, text)
+
+    def test_scheduled_test_is_read_only(self):
+        """In every scheduled prompt, the test comes first and stops the run."""
+        text = (ROOT / "skills/year-coach/references/schedule.md").read_text()
+        first = re.search(r"^> First, look for a check-in dated 2000-01-01.*$", text, re.M)[0]
+        for words in ("only a test", "and stop", "don't change or save anything"):
+            self.assertIn(words, first)
+        self.assertLess(text.index(first), text.index("> Use the year-coach skill"))
 
     def test_links_and_skill_names(self):
         for f in ROOT.rglob("*.md"):

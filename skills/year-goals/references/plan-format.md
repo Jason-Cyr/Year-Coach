@@ -44,6 +44,7 @@ One JSON object. The companion page and the coach both read it, so keep these na
 ```
 
 - **revision** goes up by one every time the plan changes. The page uses the plan with the highest number.
+- **starts** is optional: the first day of the plan, such as `"starts": "2027-01-04"`. Before that day, the page says when it begins, and nothing counts against them. Leave it out if they're starting now.
 - **goals:** one to three. **actions:** one or two for each goal.
 - **id:** small letters, numbers and hyphens. Never change an action's id, because its check-ins are kept under it.
 - **days** or **times_a_week**, never both. Days are `mon tue wed thu fri sat sun`. Use `times_a_week` (1 to 7) when any day will do.

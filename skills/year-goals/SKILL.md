@@ -50,7 +50,9 @@ If they still want it after that, it's their call.
 
 Explain that the coach suggests a change when something isn't working, and that they decide. That's the normal way, with the list left empty. Then ask if there's anything small they'd be happy for the coach to change by itself and tell them after: when something happens, which days, how many times a week, or the busy-day version. Always ask before changing a goal, the action itself, or what counts as done. If they set a limit in their own words, such as "don't make it smaller without asking", write it in `coach.ask_first`. Put on the list only what they agreed to. Fewer days or fewer times makes the action smaller, so if they want to be asked before it gets smaller, keep asking about those.
 
-Then agree one day for the weekly review, and any other days they'd like a short check-in. The other days can be none. Don't put the review day in `check_ins` as well.
+If the year they're planning hasn't started yet, ask whether they'd like to start now or on a day in January, and write the day as `starts`.
+
+Then ask which day suits a weekly review, and whether they'd like a short check-in on any other days. The other days can be none. Say that you'll find out near the end whether you can check in by yourself in this app, so don't promise it yet. Don't put the review day in `check_ins` as well.
 
 ## 5. Show it and save it
 

@@ -10,7 +10,7 @@ The goals belong to the person, and so do the decisions. Your job is to notice w
 ## Read first
 
 Look for the plan and check-ins in this order, and use the first that works:
-1. The folder: `my-year/plan.json`, `my-year/check-ins/` and `my-year/reviews/`.
+1. The folder: `plan.json`, `check-ins/` and `reviews/`, in the folder you're in or in `my-year` in their home folder.
 2. The Claude artifact's database: `year/plan`, `year/day-…` and `year/review-…`.
 3. What they paste. It starts with "My week of".
 
@@ -32,6 +32,8 @@ Keep it to a few lines that they can read in ten seconds:
 If there's nothing useful to say, don't make something up. "Nothing needs changing. See you Sunday." is a good check-in.
 
 ## The weekly review
+
+A review covers the week that just ended. On a Monday or Tuesday that's last week, named for last Monday. Later in the week it's this one. If it isn't clear, say which week you mean. If the plan has only just started, there's nothing to review yet, so say when the first one is: after their first full week.
 
 Ask the three questions one at a time, unless they've already answered them on the page:
 1. What happened?
@@ -78,7 +80,15 @@ Ask whether each goal is still the right one. Dropping a goal that no longer mat
 
 ## Regular check-ins
 
-When they'd like you to check in by yourself, see [references/schedule.md](references/schedule.md).
+Setting these up is part of the first setup, right after their page works. Follow [references/schedule.md](references/schedule.md): agree the days, create the check-ins if this session can, and do its test run before you say they work. If you can't, set up a reminder with them instead. A check-in dated `2000-01-01` is that test, so leave it out of everything else.
+
+## Improving the system, if they want it
+
+The coaching looks at the goals. This looks at whether the page, the check-ins and the review are any use to them. Offer it once, after their check-ins are settled: "Would you like me to look at how you're using this once a week, and suggest one way to make it work better for you?" Do it only if they say yes, and make it part of the weekly review instead of another task.
+
+Go only by what's already there: which days have something logged, how often it's the busy-day version, their notes, whether the reviews get answered, and what they tell you. The page doesn't record when they open it or what they tap, so don't claim to know that, and don't add anything that tracks them. If there isn't enough to go on, say so and ask one question instead.
+
+Suggest one change to the system at most, such as fewer actions on the page, a shorter check-in, a different review day, or dropping a part they never use. Say what you saw. If you're already suggesting a change to the plan that week, keep this one for another week. They decide, and you change nothing until they say yes. When they'd like you to stop, stop.
 
 ## Limits
 
