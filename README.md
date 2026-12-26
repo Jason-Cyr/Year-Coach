@@ -6,7 +6,7 @@ I really enjoy setting goals at the start of a new year, and the follow-through 
 
 This kit helps you build something similar for yourself. You give it to your own AI, and it interviews you, helps you land on up to three goals, builds you a companion page, and then coaches you through the year. It's a simpler version of the app you see in the video, and it starts empty, so everything in it will be yours.
 
-**The video:** I Used AI to Plan 2027 Goals, Then Built a System to Stick to Them!, on [my YouTube channel](https://youtube.com/@Jason_Cyr).
+**The video:** [I Used AI to Plan 2027 Goals, Then it Built Me a System to Stick to Them!](https://youtu.be/6SP_q8KB_SE).
 
 ## Start here
 
